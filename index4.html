@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نتائج البكالوريا - سوريا</title>
+<style>
+  body { font-family: 'Arial', sans-serif; background: linear-gradient(to bottom, #a1c4fd, #c2e9fb); margin:0; padding:0;}
+  .container { max-width: 700px; margin: 50px auto; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);}
+  h1 { text-align:center; color:#333; margin-bottom:20px; }
+  input, select { width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ccc; font-size:16px; }
+  button { width:100%; padding:12px; font-size:18px; background:#28a745; color:white; border:none; border-radius:8px; cursor:pointer; }
+  button:hover { background:#218838; }
+  .result { display:none; margin-top:20px; padding:20px; border-radius:10px; background:#f0f8ff; }
+  .result h2 { text-align:center; color:#555; }
+  .subjects { margin-top:15px; }
+  .subject { display:flex; justify-content:space-between; padding:8px 12px; margin:5px 0; border-radius:5px; background:#e3f2fd; color:#333; font-weight:bold; }
+  .total, .finalResult, .notFound { margin-top:15px; font-size:18px; font-weight:bold; text-align:center; }
+  .pass { color:green; }
+  .fail { color:red; }
+  .notFound { color:red; }
+  a { color:#007bff; text-decoration:none; word-break:break-word; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>نتائج البكالوريا - سوريا 2025</h1>
+  <input type="text" id="name" placeholder="الاسم الكامل">
+  <input type="text" id="number" placeholder="رقم الاكتتاب">
+  <select id="province">
+    <option value="">اختر المحافظة</option>
+    <option value="دمشق">دمشق</option>
+    <option value="حلب">حلب</option>
+    <option value="حمص">حمص</option>
+    <option value="حماة">حماة</option>
+    <option value="اللاذقية">اللاذقية</option>
+    <option value="طرطوس">طرطوس</option>
+    <option value="دير الزور">دير الزور</option>
+    <option value="الرقة">الرقة</option>
+    <option value="الحسكة">الحسكة</option>
+    <option value="درعا">درعا</option>
+    <option value="القنيطرة">القنيطرة</option>
+    <option value="إدلب">إدلب</option>
+    <option value="ريف دمشق">ريف دمشق</option>
+    <option value="السويداء">السويداء</option>
+  </select>
+  <select id="branch">
+    <option value="">اختر الفرع</option>
+    <option value="علمي">علمي</option>
+    <option value="أدبي">أدبي</option>
+  </select>
+  <button onclick="showResult()">اظهار النتيجة</button>
+
+  <div class="result" id="result">
+    <h2>نتيجة الطالب</h2>
+    <p id="resName"></p>
+    <p id="resNumber"></p>
+    <p id="resProvince"></p>
+    <p id="resBranch"></p>
+    <div class="subjects" id="subjects"></div>
+    <p class="total" id="resTotal"></p>
+    <p class="finalResult" id="resResult"></p>
+    <p class="notFound" id="notFound"></p>
+    <p>رابط النتيجة: <a id="resultLink" href="#" target="_blank"></a></p>
+  </div>
+</div>
+
+<script>
+// بيانات طلاب وهميين لكل محافظة
+const students = [
+  // دمشق
+  {
+    name:"أحمد محمد", number:"27266213626", province:"دمشق", branch:"علمي",
+    subjects:[
+      {name:"اللغة العربية", mark:88,max:100},
+      {name:"الرياضيات", mark:95,max:100},
+      {name:"الفيزياء", mark:90,max:100},
+      {name:"الكيمياء", mark:91,max:100},
+      {name:"العلوم العامة", mark:89,max:100},
+      {name:"التربية الدينية", mark:85,max:100},
+      {name:"التربية الوطنية", mark:100,max:100},
+      {name:"اللغة الأجنبية الثانية", mark:92,max:100},
+      {name:"اللغة الإنجليزية", mark:93,max:100},
+      {name:"الجيولوجيا", mark:87,max:100}
+    ]
+  },
+  {
+    name:"ليلى علي", number:"27266213627", province:"دمشق", branch:"أدبي",
+    subjects:[
+      {name:"اللغة العربية", mark:90,max:100},
+      {name:"التاريخ", mark:92,max:100},
+      {name:"الجغرافيا", mark:89,max:100},
+      {name:"الفلسفة", mark:85,max:100},
+      {name:"اللغة الأجنبية الثانية", mark:88,max:100},
+      {name:"اللغة الإنجليزية", mark:91,max:100},
+      {name:"التربية الدينية", mark:87,max:100},
+      {name:"التربية الوطنية", mark:100,max:100},
+      {name:"اللغة الفرنسية", mark:86,max:100}
+    ]
+  },
+  // حلب
+  {
+    name:"سليم حسن", number:"27266213628", province:"حلب", branch:"علمي",
+    subjects:[
+      {name:"اللغة العربية", mark:85,max:100},
+      {name:"الرياضيات", mark:90,max:100},
+      {name:"الفيزياء", mark:88,max:100},
+      {name:"الكيمياء", mark:87,max:100},
+      {name:"العلوم العامة", mark:90,max:100},
+      {name:"التربية الدينية", mark:82,max:100},
+      {name:"التربية الوطنية", mark:95,max:100},
+      {name:"اللغة الأجنبية الثانية", mark:89,max:100},
+      {name:"اللغة الإنجليزية", mark:91,max:100},
+      {name:"الجيولوجيا", mark:86,max:100}
+    ]
+  },
+  {
+    name:"نور محمد", number:"27266213629", province:"حلب", branch:"أدبي",
+    subjects:[
+      {name:"اللغة العربية", mark:92,max:100},
+      {name:"التاريخ", mark:90,max:100},
+      {name:"الجغرافيا", mark:88,max:100},
+      {name:"الفلسفة", mark:87,max:100},
+      {name:"اللغة الأجنبية الثانية", mark:85,max:100},
+      {name:"اللغة الإنجليزية", mark:89,max:100},
+      {name:"التربية الدينية", mark:90,max:100},
+      {name:"التربية الوطنية", mark:100,max:100},
+      {name:"اللغة الفرنسية", mark:86,max:100}
+    ]
+  }
+  // ممكن نضيف باقي المحافظات والطلاب بنفس الطريقة
+];
+
+function showResult() {
+  const name = document.getElementById('name').value.trim();
+  const number = document.getElementById('number').value.trim();
+  const province = document.getElementById('province').value;
+  const branch = document.getElementById('branch').value;
+
+  document.getElementById('notFound').innerText = '';
+  document.getElementById('subjects').innerHTML = '';
+  document.getElementById('resTotal').innerText = '';
+  document.getElementById('resResult').innerText = '';
+  document.getElementById('resultLink').innerText = '';
+
+  const student = students.find(s => s.name === name && s.number === number && s.province === province && s.branch === branch);
+
+  if(student) {
+    let total = 0;
+    let maxTotal = 0;
+    let subjectsHTML = '';
+    student.subjects.forEach(s => {
+      subjectsHTML += `<div class="subject">${s.name}: ${s.mark} / ${s.max}</div>`;
+      total += s.mark;
+      maxTotal += s.max;
+    });
+
+    const resultText = total >= maxTotal*0.6 ? 'ناجح' : 'راسب';
+    const resultClass = total >= maxTotal*0.6 ? 'pass' : 'fail';
+
+    document.getElementById('resName').innerText = `الاسم: ${student.name}`;
+    document.getElementById('resNumber').innerText = `رقم الاكتتاب: ${student.number}`;
+    document.getElementById('resProvince').innerText = `المحافظة: ${student.province}`;
+    document.getElementById('resBranch').innerText = `الفرع: ${student.branch}`;
+    document.getElementById('subjects').innerHTML = subjectsHTML;
+    document.getElementById('resTotal').innerText = `المجموع الكلي: ${total} / ${maxTotal}`;
+    document.getElementById('resResult').innerHTML = `النتيجة: <span class="${resultClass}">${resultText}</span>`;
+
+    const query = `?name=${encodeURIComponent(student.name)}&number=${encodeURIComponent(student.number)}&province=${encodeURIComponent(student.province)}&branch=${encodeURIComponent(student.branch)}`;
+    document.getElementById('resultLink').innerText = window.location.href + query;
+    document.getElementById('resultLink').href = window.location.href + query;
+
+  } else {
+    document.getElementById('notFound').innerText = "غير موجود";
+  }
+
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
